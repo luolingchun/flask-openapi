@@ -41,7 +41,7 @@ from .utils import (
     parse_parameters,
     run_validate_response,
 )
-from .view import APIView
+from .view import APIView, document_method_views
 
 
 class OpenAPI(Flask):
@@ -153,6 +153,7 @@ class OpenAPI(Flask):
 
         # Initialize specification JSON
         self.spec_json: dict = {}
+        self._discover_method_views = False
 
     def _init_doc(self) -> None:
         """
@@ -222,6 +223,15 @@ class OpenAPI(Flask):
 
         return self.spec_json
 
+    def discover_method_views(self) -> None:
+        """Include registered Flask MethodViews in the OpenAPI specification.
+
+        Call during app setup. Discovery reads the final URL map when generating
+        the specification, including routes registered through Flask blueprints.
+        """
+        self._discover_method_views = True
+        self.spec_json = {}
+
     def generate_spec_json(self):
         if isinstance(self.info, dict):
             self.info = Info.model_validate(self.info)
@@ -254,13 +264,13 @@ class OpenAPI(Flask):
         spec.components = self.components
 
         # Convert spec to JSON
-        self.spec_json = spec.model_dump(mode="json", by_alias=True, exclude_none=True, warnings=False)
+        spec_json = spec.model_dump(mode="json", by_alias=True, exclude_none=True, warnings=False)
 
         # Update with OpenAPI extensions
-        self.spec_json.update(**self.openapi_extensions)
+        spec_json.update(**self.openapi_extensions)
 
         # Handle validation error response
-        for rule, path_item in self.spec_json["paths"].items():
+        for rule, path_item in spec_json["paths"].items():
             for http_method, operation in path_item.items():
                 if operation["responses"].get(self.validation_error_status):
                     continue
@@ -275,6 +285,10 @@ class OpenAPI(Flask):
                         }
                     },
                 }
+
+        if self._discover_method_views:
+            document_method_views(self, spec_json["paths"])
+        self.spec_json = spec_json
 
     def register_api(self, api: APIBlueprint, **options: Any) -> None:
         """

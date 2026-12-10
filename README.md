@@ -191,6 +191,12 @@ if __name__ == "__main__":
 
 </details>
 
+### Flask MethodView with a blueprint
+
+Register views with Flask's `Blueprint.add_url_rule()` and `app.register_blueprint()`, then
+call `app.discover_method_views()` to include their routes, method docstrings, and operation IDs
+in the OpenAPI specification. See the [runnable task example](examples/task_method_view.py).
+
 ## API Document
 
 Run the [simple example](https://github.com/luolingchun/flask-openapi/blob/master/examples/simple_demo.py), and go
