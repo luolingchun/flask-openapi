@@ -1,8 +1,12 @@
 import typing
+from inspect import getdoc
 from typing import Any, Callable
 
+from flask.views import MethodView
+from werkzeug.routing import FloatConverter, IntegerConverter, UUIDConverter
+
 from .endpoint import create_view_func
-from .models import ExternalDocumentation, Server, Tag
+from .models import ExternalDocumentation, Operation, Parameter, Response, Server, Tag
 from .types import ResponseDict
 from .utils import (
     HTTPMethod,
@@ -217,3 +221,50 @@ class APIView:
 
                 options: dict[str, Any] = {"endpoint": cls.__name__ + "." + method.lower(), "methods": [method.upper()]}
                 app.add_url_rule(rule, view_func=view_func, **options)
+
+
+def document_method_views(app: "OpenAPI", paths: dict) -> None:
+    """Fill missing operations from Flask's routes without modifying request dispatch."""
+    for rule in app.url_map.iter_rules():
+        view_class = getattr(app.view_functions.get(rule.endpoint), "view_class", None)
+        if not isinstance(view_class, type) or not issubclass(view_class, MethodView) or rule.websocket:
+            continue
+
+        path = parse_rule(rule.rule)
+        parameters = []
+        for name, converter in rule._converters.items():
+            if "{" + name + "}" not in path:
+                continue  # Host and subdomain variables are not path parameters.
+            schema = {"type": "string"}
+            if isinstance(converter, IntegerConverter):
+                schema = {"type": "integer"}
+            elif isinstance(converter, FloatConverter):
+                schema = {"type": "number"}
+            elif isinstance(converter, UUIDConverter):
+                schema["format"] = "uuid"
+            parameters.append(
+                Parameter.model_validate({"name": name, "in": "path", "required": True, "schema": schema})
+            )
+
+        for verb in sorted(rule.methods or ()):
+            if verb == "OPTIONS" and getattr(rule, "provide_automatic_options", False):
+                continue
+            method = verb.lower()
+            handler = getattr(view_class, method, None)
+            if (
+                method not in {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
+                or not callable(handler)
+                or method in paths.get(path, {})
+            ):
+                continue
+            operation = Operation.model_validate(getattr(view_class, "openapi", {}).get(method, {}))
+            if operation.operationId is None:
+                operation.operationId = app.operation_id_callback(name=rule.endpoint, path=path, method=verb)
+            if operation.description is None:
+                operation.description = getdoc(handler)
+            if not operation.responses:
+                operation.responses = {"default": Response(description="Handler response")}
+            declared = operation.parameters or []
+            declared_names = {p.name for p in declared if p.param_in == "path"}
+            operation.parameters = declared + [p for p in parameters if p.name not in declared_names] or None
+            paths.setdefault(path, {})[method] = operation.model_dump(mode="json", by_alias=True, exclude_none=True)

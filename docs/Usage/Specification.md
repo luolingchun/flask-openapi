@@ -2,6 +2,24 @@
 
 If you need the complete Specification, go to http://127.0.0.1:5000/openapi/openapi.json
 
+## Flask MethodView discovery
+
+Call `app.discover_method_views()` during application setup to document Flask
+`MethodView` classes registered with `add_url_rule()`, including those on ordinary blueprints.
+
+```python
+app = OpenAPI(__name__)
+initialize(app)  # Registers your blueprint and its MethodViews.
+app.discover_method_views()
+```
+
+Discovery reads the final URL rules and their allowed methods. Each operation gets
+its handler's docstring as the description and an ID from the app's operation ID callback.
+A class can supply OpenAPI operation fields through an `openapi` dictionary keyed by
+lowercase HTTP method, for example `{"post": {"responses": {"201": {"description": "Created"}}}}`.
+Use this dictionary for request bodies, response schemas, and security declarations.
+Existing documented operations take precedence. Flask continues to handle dispatch and validation.
+
 ## command: flask openapi
 
 The `flask openapi` command will export the OpenAPI Specification to console when you execute the command.
