@@ -95,7 +95,7 @@ a/x3gCx7M2rvrU8m3suK+3w+AcssZ50vnfwAAAABJRU5ErkJggg==
         $ pip install -U flask-openapi[swagger,redoc,rapidoc,rapipdf,scalar,elements]
         </p>
         <p>More optional ui templates goto the document about
-        <a href="https://luolingchun.github.io/flask-openapi/latest/Usage/UI_Templates/" style="color: #0969da">
+        <a href="https://luolingchun.github.io/flask-openapi/Usage/UI_Templates/" style="color: #0969da">
         UI_Templates.
         </a>
         </p>

@@ -1,46 +1,46 @@
-**`flask_openapi`** based on [Flask](https://github.com/pallets/flask/)
-and [Pydantic](https://github.com/pydantic/pydantic), So you can use it like Flask.
+`flask_openapi` is based on Flask and Pydantic, so you can use it like Flask.
+
+All examples below are self-contained. Copy one into a Python file and run it with `python <file>.py`.
 
 ## A Minimal Application
 
-Just like [Flask](https://flask.palletsprojects.com/en/latest/quickstart/#a-minimal-application), Create `hello.py`:
+Just like Flask, create `hello.py`:
 
-``` python
+```python
 from flask_openapi import OpenAPI
 
 app = OpenAPI(__name__)
 
 
-@app.route('/')
+@app.route("/")
 def hello_world():
-    return 'Hello, World!'
+    return "Hello, World!"
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run()
 ```
 
-And then run it:
+Then run it:
 
 ```shell
 python hello.py
 ```
 
-You will see the output information:
+You should see output similar to:
 
-```
- * Serving Flask app 'just_flask' (lazy loading)
+```text
+ * Serving Flask app 'hello'
  * Environment: production
    WARNING: This is a development server. Do not use it in a production deployment.
    Use a production WSGI server instead.
  * Debug mode: off
  * Running on http://127.0.0.1:5000/ (Press CTRL+C to quit)
-
 ```
 
 ## REST API
 
-You can use **`get`**, **`post`**, **`put`**, **`patch`**, **`delete`** REST API in `flask-openapi`.
+You can define `get`, `post`, `put`, `patch`, and `delete` routes with the same style as Flask.
 
 ```python
 from flask_openapi import OpenAPI
@@ -48,86 +48,98 @@ from flask_openapi import OpenAPI
 app = OpenAPI(__name__)
 
 
-@app.get('/book')
+@app.get("/book")
 def get_books():
     return ["book1", "book2"]
 
 
-@app.post('/book')
+@app.post("/book")
 def create_book():
     return {"message": "success"}
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run()
 ```
 
 ## APIBlueprint
 
-[APIBlueprint](./Reference/APIBlueprint.md) based on [Flask Blueprint](https://flask.palletsprojects.com/en/latest/tutorial/views/#create-a-blueprint),
-you should use **`register_api`** instead of  **`register_blueprint`**.
+`APIBlueprint` is based on Flask Blueprint, but you should use `register_api()` instead of `register_blueprint()` so the OpenAPI paths and schemas are merged into the application specification.
 
-```python hl_lines="14"
-from flask_openapi import OpenAPI
+```python hl_lines="13"
+from flask_openapi import APIBlueprint, OpenAPI
 
 app = OpenAPI(__name__)
 
-api = APIBlueprint('book', __name__, url_prefix='/api')
+api = APIBlueprint("book", __name__, url_prefix="/api")
 
 
-@api.post('/book')
+@api.post("/book")
 def create_book():
     return {"message": "success"}
 
 
-# register api
 app.register_api(api)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run()
 ```
 
 ## Nested APIBlueprint
 
-Allow an **API Blueprint** to be registered on another **API Blueprint**.
+An `APIBlueprint` can be registered on another `APIBlueprint`.
 
-For more information, please see [Flask Nesting Blueprints](https://flask.palletsprojects.com/en/latest/blueprints/#nesting-blueprints).
+For more information, see Flask's documentation on nesting blueprints.
 
-```python hl_lines="21 22"
-from flask_openapi import OpenAPI, APIBlueprint
+```python hl_lines="20 21"
+from flask_openapi import APIBlueprint, OpenAPI
 
 app = OpenAPI(__name__)
 
-api = APIBlueprint('book', __name__, url_prefix='/api/book')
-api_english = APIBlueprint('english', __name__)
-api_chinese = APIBlueprint('chinese', __name__)
+api = APIBlueprint("book", __name__, url_prefix="/api/book")
+api_english = APIBlueprint("english", __name__)
+api_chinese = APIBlueprint("chinese", __name__)
 
 
-@api_english.post('/english')
+@api_english.post("/english")
 def create_english_book():
     return {"message": "english"}
 
 
-@api_chinese.post('/chinese')
+@api_chinese.post("/chinese")
 def create_chinese_book():
     return {"message": "chinese"}
 
 
-# register nested api
 api.register_api(api_english)
 api.register_api(api_chinese)
-# register api
 app.register_api(api)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)
 ```
 
 ## APIView
 
-[Class-based API View](./Reference/APIView.md), click [here](https://github.com/luolingchun/flask-openapi/blob/master/examples/api_view_demo.py) for the complete example:
+`APIView` provides class-based views. Use `route()` on the class and `doc()` on methods.
 
 ```python
+from pydantic import BaseModel
+
+from flask_openapi import APIView, OpenAPI
+
+app = OpenAPI(__name__)
+api_view = APIView(url_prefix="/api/v1")
+
+
+class BookQuery(BaseModel):
+    age: int
+
+
+class BookBody(BaseModel):
+    author: str
+
+
 @api_view.route("/book")
 class BookListAPIView:
     a = 1
@@ -135,69 +147,88 @@ class BookListAPIView:
     @api_view.doc(summary="get book list")
     def get(self, query: BookQuery):
         print(self.a)
-        return query.json()
+        return query.model_dump_json()
 
     @api_view.doc(summary="create book")
     def post(self, body: BookBody):
-        """description for a created book"""
-        return body.json()
+        """Description for a created book."""
+        return body.model_dump_json()
+
+
+app.register_api_view(api_view)
+
+if __name__ == "__main__":
+    app.run()
 ```
 
-You can define a parameter named `view_kwargs` (the only parameter of the `__init__` function),
-and using `view_kwargs.get` get the required keys for each.
+You can define a parameter named `view_kwargs` as the only parameter of `__init__`. Pass values through `register_api_view()` and read them from `view_kwargs`.
 
 ```python
+from flask_openapi import APIView, OpenAPI
+
+app = OpenAPI(__name__)
+api_view = APIView()
+
+
 @api_view.route("/book")
 class BookListAPIView:
     def __init__(self, view_kwargs=None):
+        view_kwargs = view_kwargs or {}
         self.a = view_kwargs.get("a")
-    
+
     def get(self):
-        ...
-    
-    def post(self):
-        ...
+        return {"a": self.a}
+
 
 @api_view.route("/book/<id>")
 class BookAPIView:
     def __init__(self, view_kwargs=None):
+        view_kwargs = view_kwargs or {}
         self.b = view_kwargs.get("b")
-    
-    def get(self):
-        ...
-    
-    def put(self):
-        ...
-    
-    def delete(self):
-        ...
 
-app.register_api_view(
-    api_view,
-    view_kwargs={
-        "a": 1,
-        "b": 2
-    }
-)
+    def get(self):
+        return {"b": self.b}
+
+
+app.register_api_view(api_view, view_kwargs={"a": 1, "b": 2})
+
+if __name__ == "__main__":
+    app.run()
 ```
 
 ## Async API
 
-Just use `async` when defining functions. More information goes to [Using async and await — Flask Documentation](https://flask.palletsprojects.com/en/latest/async-await/).
+Define a view function with `async def`. See Flask's documentation on async and await for runtime details.
 
 !!! info
 
-    You need to manually install `asgiref` using pip:
+    You need to install `asgiref` manually:
+
     ```bash
     pip install flask-openapi[async]
-    
+
     # or
     pip install asgiref
     ```
 
-```python hl_lines="2"
-@app.post('/open/api')
+```python hl_lines="13"
+from pydantic import BaseModel
+
+from flask_openapi import OpenAPI
+
+app = OpenAPI(__name__)
+
+
+class Query(BaseModel):
+    keyword: str
+
+
+@app.post("/open/api")
 async def post_openapi(body: Query):
     print(body)
-    return 'POST, OpenAPI!'
+    return "POST, OpenAPI!"
+
+
+if __name__ == "__main__":
+    app.run()
 ```

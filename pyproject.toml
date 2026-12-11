@@ -35,7 +35,7 @@ Homepage = "https://github.com/luolingchun/flask-openapi"
 Documentation = "https://luolingchun.github.io/flask-openapi"
 Repository = "https://github.com/luolingchun/flask-openapi"
 Issues = "https://github.com/luolingchun/flask-openapi/issues"
-Changelog = "https://luolingchun.github.io/flask-openapi/latest/Changelog/"
+Changelog = "https://luolingchun.github.io/flask-openapi/Changelog/"
 
 [project.optional-dependencies]
 yaml = ["pyyaml"]
@@ -55,12 +55,9 @@ ty = ["ty"]
 ruff = ["ruff"]
 test = ["pytest", "asgiref", "pyyaml", "openapi-spec-validator"]
 doc = [
-    "mkdocs-static-i18n>=1.0",
-    "mkdocstrings[python]",
-    "mkdocs-material",
-    "mkdocs-glightbox",
+    "zensical",
+    "mkdocstrings-python",
     "pyyaml",
-    "mike",
 ]
 dev = [
     "flask-openapi-swagger",

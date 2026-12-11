@@ -1,0 +1,24 @@
+# flask-openapi
+
+> A lightweight API framework based on Flask and Pydantic v2, with automatic OpenAPI 3.2.0 specification generation.
+
+## Primary sources
+
+- [AGENTS.md](https://github.com/luolingchun/flask-openapi/blob/main/AGENTS.md): repository overview, architecture, commands, and conventions for coding agents.
+- [README.md](https://github.com/luolingchun/flask-openapi/blob/main/README.md): project summary and minimal examples.
+- [Quickstart](https://luolingchun.github.io/flask-openapi/Quickstart/): self-contained runnable examples.
+- [Core Concepts](https://luolingchun.github.io/flask-openapi/Core_Concepts/): component names and lifecycle.
+- [Parameter Contract](https://luolingchun.github.io/flask-openapi/Usage/Parameter_Contract/): reserved parameter names and validation behavior.
+- [Configuration Precedence](https://luolingchun.github.io/flask-openapi/Usage/Configuration_Precedence/): merge rules for app, blueprint/view, and endpoint options.
+- [Troubleshooting](https://luolingchun.github.io/flask-openapi/Troubleshooting/): common problems and fixes.
+
+## Reference
+
+- [OpenAPI](https://luolingchun.github.io/flask-openapi/Reference/OpenAPI/): generated API reference for `OpenAPI`.
+- [APIBlueprint](https://luolingchun.github.io/flask-openapi/Reference/APIBlueprint/): generated API reference for `APIBlueprint`.
+- [APIView](https://luolingchun.github.io/flask-openapi/Reference/APIView/): generated API reference for `APIView`.
+- [Models](https://luolingchun.github.io/flask-openapi/Reference/Models/): generated API reference for OpenAPI models.
+
+## Contributing
+
+- [CONTRIBUTING.md](https://github.com/luolingchun/flask-openapi/blob/main/CONTRIBUTING.md): setup, tests, lint, type checks, and docs build.

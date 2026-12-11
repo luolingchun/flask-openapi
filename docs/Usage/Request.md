@@ -12,7 +12,10 @@ Request parameter in rules, **`@app.get('/book/<int:bid>')`**.
 
 You have to declare **path** model as a class that inherits from **`BaseModel`**:
 
-```python hl_lines="6"
+```python hl_lines="9"
+from pydantic import BaseModel, Field
+
+
 class BookPath(BaseModel):
     bid: int = Field(..., description='book id')
 
@@ -34,7 +37,10 @@ Receive flask **`request.args`**.
 
 like [path](#path), you need pass **`query`** to view function.
 
-```python hl_lines="7"
+```python hl_lines="10"
+from pydantic import BaseModel, Field
+
+
 class BookQuery(BaseModel):
     age: int | None = Field(..., ge=2, le=4, description='Age')
     author: str = Field(None, min_length=2, max_length=4, description='Author')
@@ -49,7 +55,12 @@ def get_book(path: BookPath, query: BookQuery):
 
 Receive flask **`request.form`** and **`request.files`**.
 
-```python hl_lines="7"
+```python hl_lines="12"
+from pydantic import BaseModel, Field
+
+from flask_openapi import FileStorage
+
+
 class UploadFileForm(BaseModel):
     file: FileStorage  # request.files["file"]
     file_type: str = Field(None, description="File type")
@@ -64,7 +75,10 @@ def upload_file(form: UploadFileForm):
 
 Receive flask **`request.json`**.
 
-```python hl_lines="7"
+```python hl_lines="10"
+from pydantic import BaseModel, Field
+
+
 class BookBody(BaseModel):
     age: int | None = Field(..., ge=2, le=4, description='Age')
     author: str = Field(None, min_length=2, max_length=4, description='Author')
@@ -88,6 +102,10 @@ Receive flask **`request.cookies`**.
 Sometimes you want to delay the verification request parameters, such as after login verification:
 
 ```python
+from functools import wraps
+
+from flask import request
+
 from flask_openapi import validate_request
 
 
@@ -121,8 +139,11 @@ Any kwargs which are part of the 'path' will have been consumed at this point an
 So avoid using kwarg-names which overlap with the path.
 
 ```python
-from flask_openapi import validate_request
 from functools import wraps
+
+from flask import request
+
+from flask_openapi import validate_request
 
 
 def login_required():
@@ -152,6 +173,9 @@ def get_book(query: BookQuery, client_id: str = None):
 First, you need to define a [pydantic](https://github.com/pydantic/pydantic) model:
 
 ```python
+from pydantic import BaseModel, Field
+
+
 class BookQuery(BaseModel):
     age: int = Field(..., ge=2, le=4, description='Age')
     author: str = Field(None, description='Author')
@@ -166,12 +190,15 @@ Here is an example:
 `age` with **`example`** and `author` with **`deprecated`**.
 
 ```python
+from pydantic import BaseModel, Field
+
+
 class BookQuery(BaseModel):
     age: int = Field(..., ge=2, le=4, description='Age', json_schema_extra={"example": 3})
     author: str = Field(None, description='Author', json_schema_extra={"deprecated": True})
 ```
 
-Magic:
+Result:
 
 ![](../assets/Snipaste_2022-09-04_10-10-03.png)
 

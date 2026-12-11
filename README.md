@@ -82,9 +82,17 @@ pip install -U flask-openapi[swagger,redoc,rapidoc,rapipdf,scalar,elements]
 
 </details>
 
+## Documentation Map
+
+- [Quickstart](https://luolingchun.github.io/flask-openapi/Quickstart/) - runnable examples for the main features.
+- [Core Concepts](https://luolingchun.github.io/flask-openapi/Core_Concepts/) - components and lifecycles.
+- [Parameter Contract](https://luolingchun.github.io/flask-openapi/Usage/Parameter_Contract/) - reserved request parameter names.
+- [Configuration Precedence](https://luolingchun.github.io/flask-openapi/Usage/Configuration_Precedence/) - how app, blueprint/view, and endpoint options merge.
+- [Troubleshooting](https://luolingchun.github.io/flask-openapi/Troubleshooting/) - common setup and behavior issues.
+
 ## A Simple Example
 
-Here's a simple example, further go to the [Example](https://luolingchun.github.io/flask-openapi/latest/Example/).
+Here's a simple example, further go to the [Example](https://luolingchun.github.io/flask-openapi/Example/).
 
 ```python
 from pydantic import BaseModel
@@ -201,6 +209,6 @@ to http://127.0.0.1:5000/openapi.
 > `pip install -U flask-openapi[swagger,redoc,rapidoc,rapipdf,scalar,elements]`
 >
 > More optional ui templates goto the document
-> about [UI_Templates](https://luolingchun.github.io/flask-openapi/latest/Usage/UI_Templates/).
+> about [UI_Templates](https://luolingchun.github.io/flask-openapi/Usage/UI_Templates/).
 
 ![openapi](https://raw.githubusercontent.com/luolingchun/flask-openapi/main/docs/assets/openapi-all.png)

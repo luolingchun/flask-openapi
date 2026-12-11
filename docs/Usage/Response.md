@@ -30,7 +30,7 @@ def get_book(path: BookPath, query: BookBody):
 
 Now you can use `string`, `int`, and `HTTPStatus` as response's key.
 
-```python hl_lines="5 7"
+```python hl_lines="10 11 12"
 from http import HTTPStatus
 
 
@@ -56,38 +56,52 @@ def hello(path: HelloPath):
 
 ## Validate responses
 
-By default, responses are not validated. If you need to validate responses, set validate_responses to True. Here are
+By default, responses are not validated. If you need to validate responses, set `validate_response=True`. Here are
 several ways to achieve this:
 
 ```python
+from pydantic import BaseModel
+
+from flask_openapi import APIBlueprint, APIView, OpenAPI
+
+
+class BookResponse(BaseModel):
+    message: str
+
+
 # 1. APP level
 app = OpenAPI(__name__, validate_response=True)
 
 # 2. APIBlueprint level
-api = APIBlueprint(__name__, validate_response=True)
+api = APIBlueprint("book", __name__, validate_response=True)
 
 # 3. APIView level
+api_view = APIView()
+
 @api_view.route("/test")
 class TestAPI:
-    @api_view.doc(responses={201: Response}, validate_response=True)
+    @api_view.doc(responses={201: BookResponse}, validate_response=True)
     def post(self):
         ...
-        
-# 4. api level
-@app.post("/test", responses={201: Response}, validate_response=True)
-def endpoint_test(body: BaseRequest):
+
+# 4. endpoint level
+@app.post("/test", responses={201: BookResponse}, validate_response=True)
+def endpoint_test():
     ...
 ```
 
 You can also customize the default behavior of response validation by using a custom `validate_response_callback`.
 
 ```python
+from typing import Any, Optional
+
+from flask_openapi import OpenAPI, ResponseDict
+
 
 def validate_response_callback(response: Any, responses: Optional[ResponseDict] = None) -> Any:
-    
-    # do something
-    
+    # Inspect or transform the response before it is returned.
     return response
+
 
 app = OpenAPI(__name__, validate_response=True, validate_response_callback=validate_response_callback)
 ```
