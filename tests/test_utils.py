@@ -19,6 +19,6 @@ def test_parse_parameters_with_json_schema_examples(parse):
 
     # a JSON Schema examples list stays in the schema
     assert params["name"].examples is None
-    assert params["name"].param_schema.examples == ["alice", "bob"]
+    assert params["name"].schema_.examples == ["alice", "bob"]
     # an OpenAPI map of Example objects is still set on the parameter
     assert params["age"].examples["one"].value == 1
