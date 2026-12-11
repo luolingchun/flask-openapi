@@ -282,12 +282,9 @@ class OpenAPI(Flask):
 
         Args:
             api: The APIBlueprint instance to register.
-
-            options: Additional keyword arguments are passed to :class:`~flask.blueprints.BlueprintSetupState`.
-            They can be accessed in :meth:`~flask.Blueprint.record` callbacks.
-            url_prefix, Blueprint routes will be prefixed with this.
-            subdomain, Blueprint routes will match on this subdomain.
-            url_defaults, Blueprint routes will use these default values for view arguments.
+            **options: Additional keyword arguments forwarded to Flask's blueprint registration.
+                Common options include `url_prefix`, `subdomain`, and `url_defaults`.
+                They can be accessed in `flask.Blueprint.record` callbacks.
 
         """
         for tag in api.tags:

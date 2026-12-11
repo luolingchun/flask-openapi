@@ -48,7 +48,7 @@ You can customize the custom behavior of this template.
 
 You can change the default behavior of the Scalar UI.
 
-[More configuration options for Swagger UI](https://github.com/scalar/scalar/blob/main/documentation/configuration.md).
+[More configuration options for Scalar UI](https://github.com/scalar/scalar/blob/main/documentation/configuration.md).
 
 ## REDOC_HTML_STRING
 You can customize the custom behavior of this template.
@@ -96,4 +96,4 @@ You can customize the custom behavior of this template.
 
 You can change the default behavior of the Elements UI.
 
-[More configuration options for Rapipdf UI](https://github.com/stoplightio/elements/blob/main/docs/getting-started/elements/elements-options.md).
+[More configuration options for Elements UI](https://github.com/stoplightio/elements/blob/main/docs/getting-started/elements/elements-options.md).

@@ -1,30 +1,46 @@
-name: mkdocs
+name: Documentation
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
 
 jobs:
-  docs:
+  build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/setup-python@v6
         with:
-          enable-cache: true
+          python-version: "3.x"
 
-      - name: Install dependencies
-        run: uv sync
+      - run: pip install zensical "mkdocstrings[python]"
 
-      - name: Build docs
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git fetch origin gh-pages:gh-pages
-          uv run mike deploy v5.x latest --update-aliases
-          git push origin gh-pages
+      - run: zensical build --clean
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -1,3 +1,5 @@
+Snippets on this page focus on one option at a time. Unless imports are shown, they assume `app`, `api`, `api_view`, and the request/response models from [Quickstart](../Quickstart.md) are already defined.
+
 ## tags
 
 You can also specify tag for apis like this:
@@ -13,7 +15,7 @@ def get_book():
     ...
 ```
 
-and then you will get the magic.
+The tag then appears in the generated OpenAPI document.
 
 ![image-20210525160744617](../assets/image-20210525160744617.png)
 
@@ -21,11 +23,13 @@ and then you will get the magic.
 
 You don't need to specify **tags** for every api.
 
-```python hl_lines="3 4"
-tag = Tag(name='book', description="Some Book")
+```python hl_lines="5 6"
+from flask_openapi import APIBlueprint, APIView, Tag
 
-api = APIBlueprint('/book', __name__, url_prefix='/api', abp_tags=[tag])
-api_view = APIView('/book', __name__, url_prefix='/api', view_tags=[tag])
+tag = Tag(name="book", description="Some Book")
+
+api = APIBlueprint("book", __name__, url_prefix="/api", abp_tags=[tag])
+api_view = APIView(url_prefix="/api", view_tags=[tag])
 
 
 @api.post('/book')
@@ -112,7 +116,7 @@ You can set a custom callback to automatically set `operation_id` for an api (op
 Just add a `operation_id_callback` param to the constructor of  `OpenAPI` or `APIBlueprint` or `APIView`.
 The example shows setting the default `operation_id` to be the function name, in this case `create_book`.
 
-```python hl_lines="6"
+```python hl_lines="1 5"
 def get_operation_id_for_path(*, bp_name: str = None, name: str, path: str, method: str) -> str:
     return name
 
@@ -204,11 +208,13 @@ def get_book(path: BookPath):
 
 You don't need to specify **security** for every api.
 
-```python hl_lines="3 4"
-tag = Tag(name='book', description="Some Book")
+```python hl_lines="5 6"
+from flask_openapi import APIBlueprint, APIView, Tag
+
+tag = Tag(name="book", description="Some Book")
 security = [{"jwt": []}]
-api = APIBlueprint('/book', __name__, abp_tags=[tag], abp_security=security)
-api_view = APIView('/book', __name__, abp_tags=[tag], view_security=security)
+api = APIBlueprint("book", __name__, abp_tags=[tag], abp_security=security)
+api_view = APIView(view_tags=[tag], view_security=security)
 
 
 @api.post('/book')
@@ -244,7 +250,7 @@ While the OpenAPI Specification tries to accommodate most use cases,
 additional data can be added to extend the specification at certain points.
 See [Specification Extensions](https://spec.openapis.org/oas/v3.2.0#specification-extensions).
 
-```python  hl_lines="3 12 19 28 42"
+```python hl_lines="3 12 20 29 43"
 from flask_openapi import OpenAPI, APIBlueprint, APIView
 
 app = OpenAPI(__name__, openapi_extensions={
@@ -297,7 +303,7 @@ app.register_api_view(api_view)
 
 ## doc_ui
 
-You can pass `doc_ui=False` to disable the `OpenAPI spec` when init `OpenAPI `.
+You can pass `doc_ui=False` to disable the documentation UI and OpenAPI collection when initializing `OpenAPI`.
 
 ```python
 app = OpenAPI(__name__, info=info, doc_ui=False)
@@ -305,9 +311,9 @@ app = OpenAPI(__name__, info=info, doc_ui=False)
 
 You can also use `doc_ui` in endpoint or when initializing `APIBlueprint`.
 
-```python hl_lines="4 9"
+```python hl_lines="4 10"
 api = APIBlueprint(
-    '/book',
+    "book",
     __name__,
     doc_ui=False
 )

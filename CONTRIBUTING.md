@@ -35,8 +35,14 @@ Before submitting pr, you need to complete the following steps:
 
 5. Building the docs
 
-   Serve the live docs with [Material for MkDocs](https://github.com/squidfunk/mkdocs-material), and make sure it's correct.
+   Serve the live docs with [Zensical](https://zensical.org/), and make sure it's correct.
 
    ```bash
-   mkdocs serve
+   uv run zensical serve
+   ```
+
+   You can also run a strict build locally:
+
+   ```bash
+   uv run zensical build --strict
    ```
