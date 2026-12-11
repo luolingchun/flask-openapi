@@ -56,6 +56,12 @@ CI runs `pytest`, `ruff check`, `ruff format --check`, and `ty check` on Python 
 - Create a new branch from the updated `main`; do not commit directly on `main`.
 - Commit the changes on that branch with a clear English message.
 
+## Release Workflow
+
+- Local release preparation is handled by `.agents/skills/release/SKILL.md`. It only edits `flask_openapi/__version__.py` and `CHANGELOG.md`, and never commits, tags, or pushes.
+- Publishing runs from `.github/workflows/publish.yml` when a `v*` tag is pushed or when the workflow is manually dispatched with a tag.
+- The workflow builds and publishes the package to PyPI with `uv`, then creates a GitHub Release with generated notes.
+
 ## Directory Structure
 
 - `flask_openapi/`: Library source code.
@@ -77,7 +83,8 @@ CI runs `pytest`, `ruff check`, `ruff format --check`, and `ty check` on Python 
 - `docs/llms.txt`: Hidden plain-text index for LLM retrieval, published at the site root. There is no repository-root copy.
 - `pyproject.toml`: Project metadata, dependency groups, ruff configuration, and hatch version configuration.
 - `uv.lock`: Locked development environment dependencies.
-- `.github/workflows/`: CI, documentation publishing, and stale-item workflows.
+- `.agents/skills/release/SKILL.md`: Local release-preparation skill for version bumps and changelog entries.
+- `.github/workflows/`: CI, documentation publishing, package publishing/release, and stale-item workflows.
 
 ## Architecture and Key Flows
 
