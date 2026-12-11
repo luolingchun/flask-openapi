@@ -1,13 +1,7 @@
-from .parameter import Parameter
-from .parameter_in_type import ParameterInType
+from .parameter import ParameterBase
 
 
-class Header(Parameter):
+class Header(ParameterBase):
     """
     https://spec.openapis.org/oas/v3.2.0#header-object
     """
-
-    name: str | None = None
-    param_in: ParameterInType | None = None
-
-    model_config = {"extra": "allow"}
